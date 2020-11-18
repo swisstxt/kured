@@ -390,9 +390,13 @@ func rebootAsRequired(nodeID string, window *timewindow.TimeWindow, TTL time.Dur
 
 		if releaseDelay > 0 {
 			releaseTicker := time.NewTicker(releaseDelay)
-			for _ = range releaseTicker.C {
+			running := true
+			for running {
+				<-releaseTicker.C
 				if !releaseBlocked(client, nodeID) {
 					releaseTicker.Stop()
+					// FIXME: May leak memory when ticker fires before stop
+					running = false
 				}
 			}
 		}
